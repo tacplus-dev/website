@@ -72,6 +72,6 @@ tacplus should be able to keep their product closed while standing on an open
 fleet. The registry and manifest split is what makes both true with one
 mechanism.
 
-The private tree these services came out of still runs its own fleet. That
-fleet is the first instance of this rule: same names, same ids, the
-implementations it chooses.
+The private tree these services came out of is no longer developed: the
+services are worked on only here. A fleet built on them follows this same rule:
+the same names, the same ids, the implementations it chooses.

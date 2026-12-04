@@ -66,10 +66,10 @@ what each is for and how they fit. Ids are from the
 
 ## Where things stand
 
-The platform services were copied out of a private tree on 2026-10-23 and are
-being reworked in the open; the private copy keeps running its own fleet and
-the two are not kept in sync. Expect module paths, headers and some READMEs to
-still be catching up. Each README's provenance section says what changed and
+The platform services were copied out of a private tree on 2026-10-23. Since
+then all work on them happens here, in the open: the private copy is no longer
+developed, and nothing is synchronized with it. Expect module paths, headers
+and some READMEs to still be catching up. Each README's provenance section says what changed and
 what is next. Two have since been retired and archived:
 [kmaker](https://github.com/tacplus-dev/kmaker), the bootstrap CA that once
 signed the kernel's certificate, and

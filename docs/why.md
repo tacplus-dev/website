@@ -64,5 +64,5 @@ up and run a cluster; what you build on it is yours.
 tacplus is not a framework you call into. Your code is the handler; the
 generated code calls you. It is not a service mesh bolted on afterwards; the
 mesh is generated from the same proto as the service. And it is not finished.
-The platform services came out of a private tree in October 2026 and are being
-reworked in the open. Each README says where it stands.
+The platform services came out of a private tree in October 2026 and are now
+developed only here, in the open. Each README says where it stands.
