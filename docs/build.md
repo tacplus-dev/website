@@ -68,7 +68,9 @@ Everything the compiler needs to know is in the proto:
   gateway; `service_s2s` makes it callable by other services. A declared
   dependency produces the client for it, and nothing is switched on in YAML.
 - `spec.rpc` sets each rpc's principal, exposure and auth flags, and
-  `target_namespace_field` names the field that scopes it to a tenant.
+  `target_namespace_field` names the field that scopes it to a tenant. On a
+  service that runs once per tenant, `route_field` names the request field that
+  carries the target tenant's id.
 - `spec.service_store` gives the service typed, owned state with generated
   disk persistence.
 

@@ -53,8 +53,8 @@ loose. The layout is fixed:
 
 | Who | Identity |
 |---|---|
-| A shared service | `spiffe://<td>/system/services/<name>` |
-| A tenant's instance of a service | `spiffe://<td>/tenants/<tenant>/services/<name>` |
+| A shared service | `spiffe://<td>/system[/<location>...]/services/<name>` |
+| A tenant's instance of a service | `spiffe://<td>/tenants/<tid>/services/<name>` |
 | A user inside a tenant | `spiffe://<td>/tenants/<tenant>/users/<user>` |
 | A user outside every tenant | `spiffe://<td>/users/<xid>` |
 | A workload a service spawned | the parent's identity plus `/workloads/<name>` |
@@ -107,12 +107,15 @@ kernel's service-health state and keeps a live map of healthy endpoints. A
 request is matched against the routes table, or falls back to routing by
 SPIFFE path. Nothing is configured by hand when a service scales.
 
-**A tenant-owned service is routed by the caller's token.** Some services run
-once per tenant. The operator deploys them as `<service>-<tenant>`, and each
-instance's SPIFFE identity says which tenant it serves. When a call arrives
-for such a service, the gateway reads the tenant from the caller's token
-namespace and dials that tenant's instance. The instance checks the same thing
-at its own door. [tenantecho](https://github.com/tacplus-dev/tenantecho) exists
+**A tenant-owned service is routed by a field of the request.** Some services
+run once per tenant. Every tenant has an id, its tid: eight characters, minted
+by the kernel. The operator deploys a tenant's instance as `<service>-<tid>`,
+and the instance's SPIFFE identity carries that tid. Each rpc of such a service
+declares a route field, and a call names its target tenant there, by tid. The
+gateway sends the call to that tenant's instance; a call with no tid in the
+field is refused, never guessed from the caller's token. The instance then
+checks at its own door that the caller belongs to its tenant: the caller's
+tenant is the `tid` claim the kernel stamped in its token. [tenantecho](https://github.com/tacplus-dev/tenantecho) exists
 to prove this: its reply names the tenant that served it and the tenant that
 called, and a mismatch is visible in the response.
 

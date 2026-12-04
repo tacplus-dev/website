@@ -78,7 +78,8 @@ kernel's own certificate comes from the deploy: the operator signs it under
 the cluster CA, and nothing in the running fleet signs one.
 
 **SPIFFE identities with a fixed layout.** Shared services under `/system`,
-tenant instances and tenant users under `/tenants/<tenant>`, users that exist
+a tenant's instances under `/tenants/<tid>` (the tenant's id), its users under
+`/tenants/<tenant>`, users that exist
 outside every tenant under `/users/<xid>`, spawned workloads under their parent.
 The identity is derived from the token's claims by generated code; it is never
 carried as a string a caller could set.
