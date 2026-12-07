@@ -26,6 +26,7 @@ part of it, and all of it is Apache-2.0.
 [Build a service](build.md){ .md-button }
 [What it does](features.md){ .md-button }
 [Why tacplus](why.md){ .md-button }
+[The deck](deck/index.html){ .md-button }
 [GitHub](https://github.com/tacplus-dev){ .md-button }
 
 </div>

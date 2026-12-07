@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tacplus: the deck</title>
+<meta name="description" content="tacplus, presented: a platform for building and running agent-written services.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+/* tacplus.dev palette: deep navy, teal accent. The deck is dark only; it is
+   made to be projected. */
+:root {
+  --bg: #0d2036;
+  --bg-2: #12263c;
+  --panel: #16324f;
+  --line: #2a4d73;
+  --fg: #e8eef5;
+  --muted: #9fb3c8;
+  --accent: #2ec4b6;
+  --accent-soft: rgba(46, 196, 182, 0.14);
+  --warn: #e0a84a;
+  --link: #7cc0ff;
+  --r-background-color: var(--bg);
+  --r-main-font: Inter, system-ui, sans-serif;
+  --r-main-font-size: 30px;
+  --r-main-color: var(--fg);
+  --r-heading-font: Inter, system-ui, sans-serif;
+  --r-heading-color: #ffffff;
+  --r-heading-font-weight: 700;
+  --r-heading-letter-spacing: -0.02em;
+  --r-heading-text-transform: none;
+  --r-heading1-size: 2.4em;
+  --r-heading2-size: 1.55em;
+  --r-heading3-size: 1.05em;
+  --r-code-font: "JetBrains Mono", ui-monospace, monospace;
+  --r-link-color: var(--link);
+  --r-selection-background-color: var(--accent);
+}
+html, body, .reveal-viewport { background: var(--bg); }
+.reveal { font-family: var(--r-main-font); font-size: var(--r-main-font-size); color: var(--r-main-color); }
+.reveal .slides { text-align: left; }
+.reveal .slides section { height: 100%; }
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: var(--r-heading-font); color: var(--r-heading-color);
+  font-weight: var(--r-heading-font-weight); letter-spacing: var(--r-heading-letter-spacing);
+  line-height: 1.1; margin: 0 0 0.45em;
+}
+.reveal h1 { font-size: var(--r-heading1-size); }
+.reveal h2 { font-size: var(--r-heading2-size); }
+.reveal h3 { font-size: var(--r-heading3-size); color: var(--accent); margin-bottom: 0.3em; }
+.reveal p { margin: 0 0 0.6em; line-height: 1.4; }
+.reveal a { color: var(--r-link-color); text-decoration: none; }
+.reveal a:hover { text-decoration: underline; }
+.reveal strong { color: #ffffff; font-weight: 600; }
+.reveal ul { margin: 0 0 0.6em 1.1em; padding: 0; }
+.reveal li { margin: 0 0 0.35em; line-height: 1.35; }
+.reveal li::marker { color: var(--accent); }
+.reveal code { font-family: var(--r-code-font); font-size: 0.88em; color: #bfe9e4; }
+.reveal pre {
+  font-family: var(--r-code-font); font-size: 0.66em; line-height: 1.4;
+  position: relative; width: 100%; margin: 0; box-shadow: none; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+}
+.reveal pre code { max-height: 560px; padding: 0.9em 1.1em; background: var(--bg-2); color: var(--fg); }
+.reveal .hljs { background: var(--bg-2); }
+.reveal table { border-collapse: collapse; width: 100%; font-size: 0.62em; }
+.reveal table th { text-align: left; color: var(--accent); font-weight: 600; border-bottom: 2px solid var(--line); padding: 0.45em 0.7em; }
+.reveal table td { border-bottom: 1px solid var(--line); padding: 0.45em 0.7em; vertical-align: top; }
+.reveal table td code { font-size: 0.95em; }
+
+/* Kicker above a title: which part of the story a slide belongs to. */
+.kicker { font-size: 0.5em; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.7em !important; }
+/* The one sentence a slide stands on. */
+.lede { font-size: 1.12em; color: #ffffff; font-weight: 500; }
+.muted { color: var(--muted); }
+.small { font-size: 0.66em; }
+.xsmall { font-size: 0.52em; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; font-size: 0.48em; color: var(--muted); }
+.foot a { color: var(--muted); }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; align-items: start; }
+.cols.c3 { grid-template-columns: repeat(3, 1fr); gap: 0.8em; }
+.cols.w60 { grid-template-columns: 1.35fr 1fr; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.7em 0.85em; }
+.card p, .card li { font-size: 0.68em; }
+.card ul { margin-bottom: 0; }
+.card.hot { border-color: var(--accent); background: linear-gradient(180deg, rgba(46,196,182,0.12), var(--panel)); }
+.card.dim { opacity: 0.85; }
+.tag { display: inline-block; font-size: 0.48em; font-weight: 600; padding: 0.2em 0.6em; border-radius: 99px; background: var(--accent-soft); color: var(--accent); margin: 0 0.3em 0.3em 0; }
+
+/* Title slide. */
+.title-slide { display: flex !important; flex-direction: column; justify-content: center; }
+.title-slide .mark { width: 96px; height: 96px; margin-bottom: 0.6em; }
+.title-slide h1 { font-size: 3em; margin-bottom: 0.2em; }
+.title-slide .tagline { font-size: 1.15em; color: #ffffff; font-weight: 500; max-width: 26em; }
+
+/* Problem slide: the list on the left, the punch line on the right. */
+.problem { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.4em; align-items: center; margin-top: 0.4em; }
+.problem li { font-size: 0.8em; }
+.punch { border-left: 4px solid var(--warn); padding: 0.3em 0 0.3em 0.8em; font-size: 1.05em; font-weight: 600; color: #ffffff; line-height: 1.3; }
+
+/* Diagrams: inline SVG, coloured by the palette. */
+svg.dia { width: 100%; height: auto; display: block; }
+svg.dia text { font-family: Inter, system-ui, sans-serif; fill: var(--fg); }
+svg.dia .box { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+svg.dia .box.hot { fill: rgba(46,196,182,0.16); stroke: var(--accent); }
+svg.dia .box.gen { fill: #12263c; stroke: var(--accent); stroke-dasharray: 6 5; }
+svg.dia .box.ext { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; }
+svg.dia .lbl { font-size: 19px; font-weight: 600; fill: #ffffff; }
+svg.dia .sub { font-size: 15px; fill: var(--muted); }
+svg.dia .acc { fill: var(--accent); }
+svg.dia .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; }
+svg.dia .edge { stroke: var(--muted); stroke-width: 2; fill: none; }
+svg.dia .edge.hot { stroke: var(--accent); stroke-width: 2.5; }
+svg.dia .edge.dash { stroke-dasharray: 6 5; }
+svg.dia .ah { fill: var(--muted); }
+svg.dia .ah.hot { fill: var(--accent); }
+
+.reveal .progress { color: var(--accent); height: 4px; }
+.reveal .controls { color: var(--accent); }
+.reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter, sans-serif; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ================================================================ -->
+<section class="title-slide" data-state="title">
+  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="14" fill="#16324f" stroke="#2a4d73" stroke-width="1.5"/>
+    <path d="M22 14c-5 0-7 2.5-7 7v5c0 3-1.5 4.5-4.5 5v2c3 .5 4.5 2 4.5 5v5c0 4.5 2 7 7 7" fill="none" stroke="#e8eef5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 14c5 0 7 2.5 7 7v5c0 3 1.5 4.5 4.5 5v2c-3 .5-4.5 2-4.5 5v5c0 4.5-2 7-7 7" fill="none" stroke="#e8eef5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 23v18M23 32h18" stroke="#2ec4b6" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <h1>tacplus</h1>
+  <p class="tagline">A platform for building and running agent-written services.</p>
+  <p class="muted small">Annotated protos in. Go, Rust or Java services out. Run as one tenant-isolated fleet on Kubernetes.</p>
+  <p class="foot"><a href="https://tacplus.dev">tacplus.dev</a> &middot; <a href="https://github.com/tacplus-dev">github.com/tacplus-dev</a> &middot; Apache-2.0</p>
+  <aside class="notes">Arrow keys or space to move. S opens speaker view, O or Esc the overview, F full screen.</aside>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">The problem</p>
+  <h2>Agents write services faster than anyone can review the plumbing.</h2>
+  <div class="problem">
+    <ul>
+      <li>Every session writes its own server: its own auth, its own validation, its own retry loop. Each slightly different.</li>
+      <li>A rule changes in Go and not in Java. An auth check exists on one path and not another.</li>
+      <li>A service writes state it does not own, because nothing stopped it.</li>
+      <li>At runtime the agent needs a model, tools and workers, and the easy answer is to hand it a key.</li>
+    </ul>
+    <p class="punch">The volume of code went up.<br>The consistency of the parts that matter did not.</p>
+  </div>
+  <aside class="notes">Don't sell the problem. The room has either lived it or hasn't. One pass, then move on.</aside>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">The solution</p>
+  <h2>AI writes the handler. It never writes the server.</h2>
+  <svg class="dia" viewBox="0 0 1200 430" role="img" aria-label="An annotated proto goes into tacplus build, which generates everything around a handler; the result runs as a fleet.">
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah hot"/></marker>
+    </defs>
+    <!-- proto -->
+    <rect class="box" x="10" y="120" width="220" height="170" rx="12"/>
+    <text class="lbl" x="30" y="158">your .proto</text>
+    <text class="sub" x="30" y="188">messages, rpcs, and</text>
+    <text class="sub" x="30" y="208">spec annotations:</text>
+    <text class="sub" x="30" y="228">who may call, which tenant,</text>
+    <text class="sub" x="30" y="248">sizes, state owned,</text>
+    <text class="sub" x="30" y="268">dependencies</text>
+    <path class="edge hot" d="M232 205 H292" marker-end="url(#a1)"/>
+    <text class="sub acc" x="238" y="192" style="fill:var(--accent)">tacplus</text>
+    <text class="sub acc" x="246" y="232" style="fill:var(--accent)">build</text>
+    <!-- generated service -->
+    <rect class="box gen" x="300" y="30" width="480" height="370" rx="16"/>
+    <text class="sub" x="322" y="60" style="fill:var(--accent);font-weight:600;letter-spacing:.08em">GENERATED · GO · RUST · JAVA</text>
+    <g class="sub">
+      <text x="322" y="98">authentication</text><text x="560" y="98">authorization</text>
+      <text x="322" y="124">validation</text><text x="560" y="124">SPIFFE identity, tokens</text>
+      <text x="322" y="150">retries, backoff</text><text x="560" y="150">readiness, health</text>
+      <text x="322" y="176">typed state + persistence</text><text x="560" y="176">clients, 7 languages</text>
+      <text x="322" y="202">REST + gateway routes</text><text x="560" y="202">an MCP tool per rpc</text>
+    </g>
+    <rect class="box hot" x="380" y="238" width="320" height="130" rx="12"/>
+    <text class="lbl" x="400" y="276">handler</text>
+    <text class="sub" x="400" y="304">a typed interface: business logic</text>
+    <text class="sub" x="400" y="326">and nothing else.</text>
+    <text class="sub" x="400" y="350" style="fill:var(--accent)">the only code an agent writes</text>
+    <path class="edge hot" d="M782 205 H842" marker-end="url(#a1)"/>
+    <!-- fleet -->
+    <rect class="box" x="850" y="30" width="340" height="370" rx="16"/>
+    <text class="lbl" x="872" y="66">run as a fleet</text>
+    <g class="sub">
+      <text x="872" y="102">one token authority</text>
+      <text x="872" y="132">one edge</text>
+      <text x="872" y="162">one event bus, one record store</text>
+      <text x="872" y="192">one policy engine</text>
+      <text x="872" y="222">one door to the model vendor</text>
+      <text x="872" y="252">tenant isolation at the door</text>
+      <text x="872" y="282">one fleet.yaml, one lock</text>
+    </g>
+    <text class="sub" x="872" y="352" style="fill:var(--accent)">every piece open, every piece</text>
+    <text class="sub" x="872" y="374" style="fill:var(--accent)">replaceable</text>
+  </svg>
+  <p class="small muted" style="margin-top:0.5em">A new model, session or agent cannot produce its own server, its own idea of auth or its own retry loop. That code is generated, versioned, gated and tested as one thing.</p>
+  <aside class="notes">This is the whole pitch. Every slide after this stands alone; pick the ones this room cares about.</aside>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Built for agents</p>
+  <h2>What the agent writes, and what it can't</h2>
+  <div class="cols w60">
+    <div>
+<pre><code class="language-go" data-trim data-noescape data-line-numbers="1-3|4-13">
+// The handler: the only code a service author writes.
+// By the time it runs, the call is authenticated,
+// authorized and validated.
+func (n *notes) CreateNote(ctx context.Context,
+    caller *servicemanager.Caller,
+    req *types.CreateNoteRequest) (*types.CreateNoteResponse, error) {
+
+    note := &amp;types.Note{
+        Id:              n.nextID(),
+        TenantNamespace: req.GetTenantNamespace(),
+        Text:            req.GetText(),
+    }
+    return &amp;types.CreateNoteResponse{Note: note}, nil
+}
+</code></pre>
+      <p class="xsmall muted" style="margin-top:0.5em">Adapted from the compiler's <code>example/</code>.</p>
+    </div>
+    <div>
+      <div class="card hot" style="margin-bottom:0.6em">
+        <h3>The agent writes</h3>
+        <ul><li>The body of a typed handler.</li><li>The <code>.proto</code>, which review reads as the contract.</li></ul>
+      </div>
+      <div class="card">
+        <h3>The agent cannot write</h3>
+        <ul>
+          <li>The server, the auth, the token handling.</li>
+          <li>Validation, retries, reconnect backoff, health.</li>
+          <li>A client, or a way into another service's store.</li>
+          <li>The caller's identity: it is handed in, derived from the token.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Review shifts: you review the proto diff for contract changes and the handler for logic. Nothing in between is hand-written.</aside>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">The contract lives in the proto</p>
+  <h2>One annotation, enforced everywhere</h2>
+  <div class="cols w60">
+<pre><code class="language-protobuf" data-trim data-noescape data-line-numbers="1|3-8|10-19|14-17">
+option (spec.service) = {name: "notes"};
+
+message CreateNoteRequest {
+  string tenant_namespace = 1
+    [(spec.assert_required) = true];
+  string text = 2 [(spec.assert_min_size) = 1,
+                   (spec.assert_max_size) = 1024];
+}
+
+service NotesApi {
+  option (spec.service_c2s) = {auth_entitled_users: true};
+  rpc CreateNote(CreateNoteRequest)
+      returns (CreateNoteResponse) {
+    option (spec.rpc) = {
+      principal: RPC_PRINCIPAL_USER,
+      exposure: RPC_EXPOSURE_EXTERNAL,
+      target_namespace_field: "tenant_namespace"};
+  }
+}
+</code></pre>
+    <div>
+      <ul class="small">
+        <li><strong>Validation on both sides.</strong> The generated client refuses an invalid request before the wire, with the same message the server would give.</li>
+        <li><strong>Authorization before the handler.</strong> Principal, exposure and tenant scope are checked by the generated wrapper.</li>
+        <li><strong>Dependencies are declared.</strong> A declared dependency produces its client; nothing is switched on in YAML.</li>
+        <li><strong>Closed verb registry.</strong> <code>Watch</code>, <code>Broker</code>, <code>Mint</code> mean one thing; a name outside the list fails generation.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Same idea as protobuf itself: the place every language already agrees on the shape. tacplus puts the rest of the contract there.</aside>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Built for agents</p>
+  <h2>Every rpc is an MCP tool, with the rpc's authorization</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>Each user-facing rpc is published as a tool. The schema comes from the request message.</li>
+        <li>The MCP session carrier is an ordinary generated rpc, so a tool call is authorized exactly as the rpc is.</li>
+        <li><strong>Fields the server computes are absent from the schema</strong>, not ignored. A model cannot fill in the caller's identity or tenant.</li>
+        <li>No second API description to drift: same compile, same proto.</li>
+      </ul>
+    </div>
+    <svg class="dia" viewBox="0 0 560 360" role="img" aria-label="An MCP client calls the generated carrier, which applies the same auth and then the same handler as the rpc.">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah hot"/></marker>
+      <marker id="a2m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker></defs>
+      <rect class="box" x="10" y="20" width="200" height="70" rx="10"/><text class="lbl" x="30" y="52">MCP client</text><text class="sub" x="30" y="74">an agent</text>
+      <rect class="box" x="350" y="20" width="200" height="70" rx="10"/><text class="lbl" x="370" y="52">gRPC / REST</text><text class="sub" x="370" y="74">a user or service</text>
+      <path class="edge hot" d="M110 92 V140 H230" marker-end="url(#a2)"/>
+      <path class="edge" d="M450 92 V140 H330" marker-end="url(#a2m)"/>
+      <rect class="box gen" x="120" y="122" width="320" height="120" rx="12"/>
+      <text class="lbl" x="200" y="160">generated wrapper</text>
+      <text class="sub" x="144" y="188">authenticate · authorize · validate</text>
+      <text class="sub" x="144" y="210">tenant scope · caller from the token</text>
+      <path class="edge hot" d="M280 244 V272" marker-end="url(#a2)"/>
+      <rect class="box hot" x="180" y="276" width="200" height="64" rx="10"/>
+      <text class="lbl" x="232" y="315">handler</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Built for agents</p>
+  <h2>One door to the model. No service holds a key.</h2>
+  <div class="cols w60">
+    <svg class="dia" viewBox="0 0 640 400" role="img" aria-label="A service calls llmproxy under its own identity; llmproxy reaches the vendor with a federated identity; tool calls come back down the caller's stream and run as the caller.">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah hot"/></marker>
+      <marker id="a3m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker></defs>
+      <rect class="box" x="10" y="40" width="200" height="300" rx="12"/>
+      <text class="lbl" x="30" y="76">your service</text>
+      <text class="sub" x="30" y="100">its own identity,</text>
+      <text class="sub" x="30" y="120">its own token</text>
+      <rect class="box gen" x="26" y="230" width="168" height="86" rx="10"/>
+      <text class="sub" x="40" y="262" style="fill:#fff;font-weight:600">own MCP surface</text>
+      <text class="sub" x="40" y="286">runs the tool as</text>
+      <text class="sub" x="40" y="304">itself, own authz</text>
+      <rect class="box hot" x="250" y="40" width="190" height="300" rx="12"/>
+      <text class="lbl" x="270" y="76">llmproxy</text>
+      <text class="sub" x="270" y="100">the only service that</text>
+      <text class="sub" x="270" y="120">can reach a model</text>
+      <text class="sub" x="270" y="160">budget per caller</text>
+      <text class="sub" x="270" y="182">allowed callers from</text>
+      <text class="sub" x="270" y="202">the fleet build</text>
+      <text class="sub" x="270" y="232">stores no transcript</text>
+      <rect class="box ext" x="480" y="120" width="150" height="120" rx="12"/>
+      <text class="lbl" x="500" y="168">model</text>
+      <text class="lbl" x="500" y="192">vendor</text>
+      <path class="edge hot" d="M212 140 H246" marker-end="url(#a3)"/>
+      <text class="sub" x="214" y="132" style="font-size:12px">S2S</text>
+      <path class="edge hot" d="M442 180 H476" marker-end="url(#a3)"/>
+      <text class="sub" x="444" y="262" style="font-size:12px">federated</text>
+      <text class="sub" x="444" y="278" style="font-size:12px">identity,</text>
+      <text class="sub" x="444" y="294" style="font-size:12px">never a key</text>
+      <path class="edge dash" d="M248 272 H198" marker-end="url(#a3m)"/>
+      <text class="sub" x="200" y="362" style="font-size:12px">tool use: an MCP frame back down the caller's stream</text>
+    </svg>
+    <div>
+      <ul class="small">
+        <li><strong>llmproxy</strong> authenticates to the vendor with a federated identity. Nothing else in the fleet can reach a model.</li>
+        <li>Every caller comes in under its own identity, with its own budget.</li>
+        <li>A tool use comes back down the stream the caller opened, and runs <strong>as the caller</strong>, under its own token and authorization.</li>
+        <li>The identity of a tool call is the authenticated owner of the stream, never anything inside a frame.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Built for agents</p>
+  <h2>Sandboxed workers can only be their parent, less</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>A service asks <strong>coop</strong> for a short-lived sandboxed worker, a <strong>pigeon</strong>: one Kubernetes Job per run.</li>
+        <li>The kernel mints the worker an identity as a <strong>child of the requesting service</strong>.</li>
+        <li>The worker speaks only on its thread with the parent, over the bus, and the run is recorded in stratum.</li>
+        <li>A product's own pigeon kind is its own host on the same protocol.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:0.6em">
+        <h3>Identity</h3>
+<pre style="font-size:0.5em"><code class="language-plaintext" data-trim>
+spiffe://&lt;td&gt;/tenants/&lt;tid&gt;/services/research
+spiffe://&lt;td&gt;/tenants/&lt;tid&gt;/services/research/workloads/run-42
+</code></pre>
+      </div>
+      <p class="small muted">Agentic work that needs to run code gets a sandbox whose authority is bounded by construction, not by a policy someone remembered to write.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Identity at the door</p>
+  <h2>One token authority, SPIFFE everywhere</h2>
+  <div class="cols w60">
+    <table>
+      <thead><tr><th>Who</th><th>Identity</th></tr></thead>
+      <tbody>
+        <tr><td>Shared service</td><td><code>/system[/&lt;location&gt;...]/services/&lt;name&gt;</code></td></tr>
+        <tr><td>Tenant's instance</td><td><code>/tenants/&lt;tid&gt;/services/&lt;name&gt;</code></td></tr>
+        <tr><td>User in a tenant</td><td><code>/tenants/&lt;tenant&gt;/users/&lt;user&gt;</code></td></tr>
+        <tr><td>User outside tenants</td><td><code>/users/&lt;xid&gt;</code></td></tr>
+        <tr><td>Spawned workload</td><td>parent + <code>/workloads/&lt;name&gt;</code></td></tr>
+      </tbody>
+    </table>
+    <ul class="small">
+      <li>The <strong>kernel</strong> signs every token and issues service certificates. Nothing else holds a signing key.</li>
+      <li>A service bootstraps from its <strong>projected Kubernetes service-account token</strong>; the kernel verifies it with TokenReview and mints.</li>
+      <li>The identity is derived from token claims by generated code, never carried as a string a caller could set.</li>
+      <li>Entitlements are generated from the rpcs that exist. There is no <code>"*"</code> to get wrong.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Identity at the door</p>
+  <h2>Tenant isolation is checked twice, by generated code</h2>
+  <svg class="dia" viewBox="0 0 1200 330" role="img" aria-label="The gateway reads the target tenant's id from a field of the request and routes to that tenant's instance; the instance checks the caller's tid claim.">
+    <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah hot"/></marker>
+    <marker id="a4m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker></defs>
+    <rect class="box" x="10" y="40" width="230" height="90" rx="12"/><text class="lbl" x="30" y="78">call for alpha</text><text class="sub" x="30" y="104">route field: alpha's tid</text>
+    <rect class="box" x="10" y="200" width="230" height="90" rx="12"/><text class="lbl" x="30" y="238">call for beta</text><text class="sub" x="30" y="264">route field: beta's tid</text>
+    <rect class="box hot" x="380" y="80" width="280" height="170" rx="14"/>
+    <text class="lbl" x="400" y="118">gateway</text>
+    <text class="sub" x="400" y="146">verifies token + audience</text>
+    <text class="sub" x="400" y="170">validates the message</text>
+    <text class="sub" x="400" y="194">reads the tid in the route field</text>
+    <text class="sub" x="400" y="218">no tid: refused, never guessed</text>
+    <path class="edge hot" d="M242 85 H376" marker-end="url(#a4)"/>
+    <path class="edge" d="M242 245 H376" marker-end="url(#a4m)"/>
+    <rect class="box" x="800" y="40" width="390" height="90" rx="12"/><text class="lbl" x="820" y="78">tenantecho-&lt;alpha tid&gt;</text><text class="sub" x="820" y="104">checks the caller's tid claim</text>
+    <rect class="box" x="800" y="200" width="390" height="90" rx="12"/><text class="lbl" x="820" y="238">tenantecho-&lt;beta tid&gt;</text><text class="sub" x="820" y="264">checks the caller's tid claim</text>
+    <path class="edge hot" d="M662 120 H730 V85 H796" marker-end="url(#a4)"/>
+    <path class="edge" d="M662 210 H730 V245 H796" marker-end="url(#a4m)"/>
+  </svg>
+  <p class="small">Every tenant has an id, its tid, minted by the kernel. A tenant-owned service runs once per tenant as <code>&lt;service&gt;-&lt;tid&gt;</code>. Each rpc declares a route field that names the target tenant; the gateway routes on it, and the instance checks at its own door that the caller's <code>tid</code> claim matches. <span class="muted">tenantecho's reply names who served and who called, so a misroute is visible in the response.</span></p>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">State has one owner</p>
+  <h2>Three kinds of state, each with one home</h2>
+  <div class="cols c3">
+    <div class="card">
+      <h3>Live state &rarr; kernel</h3>
+      <ul>
+        <li>In-memory cluster behind generated get, set and watch.</li>
+        <li>Config, health, policy, the live certificate.</li>
+        <li>Watched, never polled.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Records &rarr; eventbus + stratum</h3>
+      <ul>
+        <li>Publishing the record <em>is</em> writing it. No write rpc.</li>
+        <li>The bus stamps the publisher's identity from the token.</li>
+        <li>Read plane is read-only; a service reads only the rows it declared.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Bytes &rarr; blobstore</h3>
+      <ul>
+        <li>Content-addressed, mirrored.</li>
+        <li>Metadata as stratum records.</li>
+        <li>Quota per tenant.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small" style="margin-top:0.8em">A service's own store gets a generated redo log, typed readers and compaction. <strong>No service reaches into another's store, because the generated clients offer no way to.</strong></p>
+  <p class="xsmall muted">Field-level egress redaction and <code>tacplus verify</code> invariants (kani for Rust, JBMC for Java) are declared in the same proto.</p>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">The contract lives in the proto</p>
+  <h2>Three languages, one capability</h2>
+  <table style="font-size:0.7em">
+    <thead><tr><th>Tier</th><th>Languages</th><th>What is generated</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Full service</strong></td><td>Go, Rust, Java</td><td>Every surface: server wrapper, handler interface, state, persistence, clients, MCP.</td></tr>
+      <tr><td><strong>Full client</strong></td><td>TypeScript, Python</td><td>Every client surface, with client-side validation. No server runtime, by design.</td></tr>
+      <tr><td><strong>Lite client</strong></td><td>Swift, C#</td><td>Client-to-service, web-to-service and client-to-daemon clients.</td></tr>
+    </tbody>
+  </table>
+  <p class="lede" style="margin-top:1em">A capability that exists in one full-service language must exist in the others. A gap is a defect, not a roadmap item.</p>
+  <p class="small muted">Shape may differ to fit the language; capability may not. So a fleet picks the language per service, and an agent working in Rust gets the same guarantees as one working in Java.</p>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Running it</p>
+  <h2>The fleet</h2>
+  <svg class="dia" viewBox="0 0 1200 440" role="img" aria-label="Fleet architecture: user to gateway; gateway to your services and oauth; services to kernel, eventbus and llmproxy; kernel to opa; eventbus to stratum; pipeline supplies config and certificate.">
+    <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+    <marker id="a5h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="ah hot"/></marker></defs>
+    <rect class="box ext" x="10" y="180" width="140" height="64" rx="32"/><text class="lbl" x="34" y="219">user, client</text>
+    <rect class="box" x="210" y="170" width="170" height="84" rx="12"/><text class="lbl" x="230" y="206">gateway</text><text class="sub" x="230" y="230">the edge</text>
+    <rect class="box" x="210" y="330" width="170" height="70" rx="12"/><text class="lbl" x="230" y="362">oauth</text><text class="sub" x="230" y="384">login broker</text>
+    <rect class="box hot" x="450" y="150" width="230" height="124" rx="14"/><text class="lbl" x="470" y="190">your services</text><text class="sub" x="470" y="216">generated around</text><text class="sub" x="470" y="236">a handler</text>
+    <rect class="box" x="760" y="30" width="200" height="96" rx="12"/><text class="lbl" x="780" y="66">kernel</text><text class="sub" x="780" y="90">state host,</text><text class="sub" x="780" y="110">token authority</text>
+    <rect class="box" x="1020" y="44" width="160" height="68" rx="12"/><text class="lbl" x="1040" y="84">opa</text>
+    <rect class="box" x="760" y="180" width="200" height="64" rx="12"/><text class="lbl" x="780" y="219">eventbus</text>
+    <rect class="box" x="1020" y="180" width="160" height="64" rx="12"/><text class="lbl" x="1040" y="219">stratum</text>
+    <rect class="box" x="760" y="300" width="200" height="80" rx="12"/><text class="lbl" x="780" y="336">llmproxy</text><text class="sub" x="780" y="360">model egress</text>
+    <rect class="box ext" x="450" y="20" width="230" height="64" rx="10"/><text class="lbl" x="470" y="48">deployment</text><text class="lbl" x="470" y="72">pipeline</text>
+    <path class="edge" d="M152 212 H206" marker-end="url(#a5)"/>
+    <path class="edge" d="M382 212 H446" marker-end="url(#a5)"/>
+    <path class="edge" d="M295 256 V326" marker-end="url(#a5)"/>
+    <path class="edge" d="M382 365 H720 V110 H756" marker-end="url(#a5)"/>
+    <path class="edge" d="M682 180 H720 V90 H756" marker-end="url(#a5)"/>
+    <path class="edge" d="M682 212 H756" marker-end="url(#a5)"/>
+    <path class="edge" d="M682 250 H740 V340 H756" marker-end="url(#a5)"/>
+    <path class="edge" d="M962 78 H1016" marker-end="url(#a5)"/>
+    <path class="edge" d="M962 212 H1016" marker-end="url(#a5)"/>
+    <path class="edge hot dash" d="M682 40 H740 V50 H756" marker-end="url(#a5h)"/>
+    <text class="sub" x="690" y="30" style="fill:var(--accent);font-size:12px">config + cert</text>
+  </svg>
+  <p class="small">Every solid arrow is a generated client calling a generated server, with a token the kernel minted, authorized by the annotations in the proto. <span class="muted">The running fleet never obtains its own configuration or certificate; both come from the deployment's pipeline.</span></p>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Running it</p>
+  <h2>A fleet is one file</h2>
+  <div class="cols">
+<pre><code class="language-yaml" data-trim>
+# fleet.yaml, in a deployment repository
+registries:
+  - https://github.com/tacplus-dev/registry.git
+tacplus: "2.2"
+services:
+  - name: kernel
+    repo: https://github.com/tacplus-dev/kernel.git
+  - name: gateway
+    repo: https://github.com/tacplus-dev/gateway.git
+  - name: tenantecho
+    repo: https://github.com/tacplus-dev/tenantecho.git
+</code></pre>
+    <div>
+      <p class="small"><code>tacplus fleet build</code></p>
+      <ul class="small">
+        <li>resolves every service at its version</li>
+        <li>checks every dependency is present</li>
+        <li>merges the protos into one tree</li>
+        <li>stamps each service's allowed callers</li>
+        <li>runs the whole-fleet checks</li>
+        <li>writes <code>fleet.lock</code>: the exact commit of everything</li>
+      </ul>
+      <p class="small">The <strong>operator is a library</strong>: the deployment builds its own against its merged protos, and it renders the cluster.</p>
+    </div>
+  </div>
+  <p class="xsmall muted" style="margin-top:0.6em">Deployed from a pipeline, never from a laptop. Consumers pin <code>MAJOR.MINOR</code>; a patch is fixes only, so it is safe to take without reading the notes.</p>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Running it</p>
+  <h2>Any piece can be replaced</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>The registry decides</h3>
+      <ul>
+        <li>A service's name and its permanent id. Append-only, never reused.</li>
+        <li>Where its contract, the proto, lives.</li>
+        <li><strong>Never</strong> which implementation a fleet runs.</li>
+      </ul>
+    </div>
+    <div class="card hot">
+      <h3>The fleet manifest decides</h3>
+      <ul>
+        <li>Which repository implements each service.</li>
+        <li>Your own kernel, gateway or policy engine, open or closed, under the same name and id.</li>
+        <li>Everything else keeps working: it was generated against the contract, not the code.</li>
+      </ul>
+    </div>
+  </div>
+<pre style="margin-top:0.8em"><code class="language-yaml" data-trim>
+  - name: kernel
+    repo: https://github.com/acme/our-kernel.git   # the implementation THIS fleet runs
+</code></pre>
+  <p class="small muted" style="margin-top:0.5em">Swap the piece that doesn't fit your regulator, vendor or threat model. Keep the rest.</p>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Built for agents</p>
+  <h2>The project is built the same way</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Fixes</h3>
+      <ul>
+        <li>Come in as issues.</li>
+        <li>A nightly agent takes the oldest, fixes it on <code>main</code>, backports to every supported minor, opens the pull requests.</li>
+        <li>Nothing merges without the gates.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Features</h3>
+      <ul>
+        <li>Get a written review on the issue: cost, alternatives, a recommendation.</li>
+        <li>A human decides.</li>
+        <li>Built for the next minor, in every full-service language at once.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small" style="margin-top:0.8em">A nightly security sweep covers secrets, dependencies and published images on every release line. <strong>AI builds the generator too: through issues, reviews and gates, under control, never ad hoc.</strong></p>
+</section>
+
+<!-- ================================================================ -->
+<section>
+  <p class="kicker">Try it</p>
+  <h2>Two ways in</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Build a service</h3>
+<pre style="font-size:0.5em;margin:0.3em 0 0.5em"><code class="language-bash" data-trim>
+git clone https://github.com/tacplus-dev/tacplus
+cd tacplus
+just example
+</code></pre>
+      <p>One proto, a Go server and a TypeScript client. It ends with the client refusing an invalid request with the server's own message.</p>
+    </div>
+    <div class="card">
+      <h3>Run a fleet</h3>
+      <p><a href="https://github.com/tacplus-dev/fleet-seatrials">fleet-seatrials</a>: a disposable GKE cluster, from its pipeline.</p>
+      <p>Create the cluster, apply the fleet, become root, create tenants <code>alpha</code> and <code>beta</code>, watch tenantecho answer for each, ask doppelganger a question through llmproxy, destroy.</p>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:0.8em">Everything under <a href="https://github.com/tacplus-dev">github.com/tacplus-dev</a> is Apache-2.0. The platform services came out of a private tree in October 2026 and are now developed only here, in the open; each README says where it stands.</p>
+  <p class="foot"><a href="https://tacplus.dev">tacplus.dev</a></p>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    width: 1280,
+    height: 720,
+    margin: 0.06,
+    center: false,
+    slideNumber: 'c/t',
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    plugins: [RevealHighlight, RevealNotes]
+  });
+</script>
+</body>
+</html>
